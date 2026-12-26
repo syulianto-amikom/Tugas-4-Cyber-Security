@@ -39,6 +39,17 @@ services:
     networks:
       lab: { ipv4_address: 172.28.0.40 }
 
+  responder:
+    build: ./responder
+    network_mode: "service:target"   # agar iptables berlaku pada target
+    cap_add: [NET_ADMIN]
+    volumes:
+      - ./ai:/ai:ro
+      - ./responder:/app:ro
+      - ./logs/suricata:/logs:ro
+      - ./data:/data
+    depends_on: [target, ai, suricata]
+
 networks:
   lab:
     internal: true

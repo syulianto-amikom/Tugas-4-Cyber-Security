@@ -1,0 +1,20 @@
+{
+  "portscan": {
+    "percobaan": 5,
+    "terdeteksi": 5,
+    "diblokir": 5,
+    "mttd": 11.267,
+    "mttr": 0.004
+  },
+  "bruteforce": {
+    "percobaan": 5,
+    "terdeteksi": 5,
+    "diblokir": 5,
+    "mttd": 12.906,
+    "mttr": 0.003
+  },
+  "baseline_klien_normal": {
+    "jendela": 20,
+    "salah_tuduh": 0
+  }
+}
