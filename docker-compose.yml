@@ -1,0 +1,47 @@
+services:
+  target:
+    build: ./target
+    cap_add: [NET_ADMIN]
+    networks:
+      lab: { ipv4_address: 172.28.0.10 }
+
+  attacker:
+    build: ./attacker
+    networks:
+      lab: { ipv4_address: 172.28.0.20 }
+
+  klien:            # pengguna normal (benign)
+    build: ./attacker
+    networks:
+      lab: { ipv4_address: 172.28.0.30 }
+
+  suricata:
+    image: jasonish/suricata:7.0
+    network_mode: "service:target"
+    cap_add: [NET_ADMIN, NET_RAW, SYS_NICE]
+    volumes:
+      - ./suricata/local.rules:/lab/local.rules:ro
+      - ./logs/suricata:/var/log/suricata
+    # timeout flow diperpendek agar data cepat tercatat
+    command: >
+      -i eth0 -S /lab/local.rules -k none
+      --set flow-timeouts.tcp.new=5
+      --set flow-timeouts.tcp.established=30
+      --set flow-timeouts.tcp.closed=2
+    depends_on: [target]
+
+  ai:
+    build: ./ai
+    volumes:
+      - ./ai:/app
+      - ./logs/suricata:/logs:ro
+      - ./data:/data
+    networks:
+      lab: { ipv4_address: 172.28.0.40 }
+
+networks:
+  lab:
+    internal: true
+    ipam:
+      config:
+        - subnet: 172.28.0.0/24
