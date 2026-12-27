@@ -8,7 +8,31 @@ DATA = os.environ.get("DATA", "/data")
 API = os.environ.get("API", "http://172.28.0.40:8000/predict")
 T_ESKALASI, T_BLOKIR, TUNGGU, TTL_BLOKIR = 0.5, 0.8, 5, 300
 
+SIEM = os.environ.get("SIEM", "http://172.28.0.50:9200/alerts/_doc")
+suricata = []                               # alert Suricata 60 detik terakhir
+
+def ke_siem(a):
+    a = {"@timestamp": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), **a}
+    try:
+        urllib.request.urlopen(urllib.request.Request(
+            SIEM, json.dumps(a).encode(), {"Content-Type": "application/json"}), timeout=2)
+    except Exception as e:
+        print("SIEM tidak terjangkau:", e)
+
+def baca_suricata(teks):
+    for baris in teks.splitlines():
+        try:
+            e = json.loads(baris)
+        except ValueError:
+            continue
+        if e.get("event_type") == "alert":
+            a = {"sumber": "suricata", "src_ip": e["src_ip"], "signature": e["alert"]["signature"]}
+            suricata.append((time.time(), a["src_ip"], a["signature"]))
+            ke_siem(a)
+
 def catat(a):
+    a.setdefault("sumber", "ai")
+    ke_siem(a)
     with open(f"{DATA}/alerts.jsonl", "a") as f:
         f.write(json.dumps(a) + "\n")
     print(json.dumps(a))
@@ -50,6 +74,7 @@ def proses(src, mulai, flows, x, diblokir):
             diblokir[src] = time.time()
         else:
             alert["tindakan"] = "sudah_diblokir"
+    alert["korelasi_suricata"] = sorted({g for t, ip, g in suricata if ip == src and time.time() - t < 60})
     alert["waktu_respons"] = time.time()
     catat(alert)
 
@@ -68,6 +93,7 @@ def main():
         utuh = potongan[:potongan.rfind(b"\n") + 1]
         posisi += len(utuh)
         if utuh:
+            baca_suricata(utuh.decode(errors="ignore"))
             with open("/tmp/baru.json", "wb") as f:
                 f.write(utuh)
             flows += [x for x in baca_flow("/tmp/baru.json") if x["start"] >= mulai_jalan]

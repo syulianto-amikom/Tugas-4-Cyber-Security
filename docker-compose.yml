@@ -50,7 +50,32 @@ services:
       - ./data:/data
     depends_on: [target, ai, suricata]
 
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.15.3
+    environment:
+      - discovery.type=single-node
+      - xpack.security.enabled=false      # hanya untuk lab terisolasi
+      - cluster.routing.allocation.disk.threshold_enabled=false
+      - ES_JAVA_OPTS=-Xms1g -Xmx1g
+    volumes: [esdata:/usr/share/elasticsearch/data]
+    networks:
+      lab: { ipv4_address: 172.28.0.50 }
+
+  kibana:
+    image: docker.elastic.co/kibana/kibana:8.15.3
+    environment:
+      - ELASTICSEARCH_HOSTS=http://172.28.0.50:9200
+    ports: ["127.0.0.1:5601:5601"]
+    networks:
+      lab: { ipv4_address: 172.28.0.51 }
+      mgmt: {}
+    depends_on: [elasticsearch]
+
+volumes:
+  esdata:
+
 networks:
+  mgmt:
   lab:
     internal: true
     ipam:

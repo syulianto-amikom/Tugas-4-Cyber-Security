@@ -1,0 +1,56 @@
+{
+  "jendela_10s": {
+    "validasi": {
+      "sampel": 34,
+      "serangan": 16,
+      "precision": 1.0,
+      "recall": 0.9375,
+      "f1": 0.9677,
+      "fpr": 0.0
+    },
+    "evasion_lambat": {
+      "sampel": 17,
+      "serangan": 13,
+      "precision": 1.0,
+      "recall": 0.2308,
+      "f1": 0.375,
+      "fpr": 0.0
+    }
+  },
+  "jendela_30s": {
+    "validasi": {
+      "sampel": 18,
+      "serangan": 9,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "fpr": 0.0
+    },
+    "evasion_lambat": {
+      "sampel": 10,
+      "serangan": 6,
+      "precision": 1.0,
+      "recall": 0.5,
+      "f1": 0.6667,
+      "fpr": 0.0
+    }
+  },
+  "jendela_60s": {
+    "validasi": {
+      "sampel": 10,
+      "serangan": 5,
+      "precision": 1.0,
+      "recall": 0.8,
+      "f1": 0.8889,
+      "fpr": 0.0
+    },
+    "evasion_lambat": {
+      "sampel": 7,
+      "serangan": 4,
+      "precision": 1.0,
+      "recall": 0.75,
+      "f1": 0.8571,
+      "fpr": 0.0
+    }
+  }
+}
