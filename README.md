@@ -41,7 +41,7 @@ Perhatian: `kumpul.sh` menimpa `data/fase.txt`. Setelah menjalankannya, salin
 
 ## Paper dan video
 - Paper: `paper/`
-- Video demo: (isi tautan)
+- Video demo: https://youtu.be/g4FUOZvWTcs
 
 ## Peringatan
 Password lemah dan Elasticsearch tanpa keamanan hanya untuk lab terisolasi.
